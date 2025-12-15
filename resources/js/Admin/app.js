@@ -3,11 +3,13 @@ import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from 'ziggy-js';
+import { createPinia } from 'pinia';
 
-// CoreUI CSS
-import '@coreui/coreui/dist/css/coreui.min.css';
+// Naive UI
+import naive from 'naive-ui';
 
 const appName = import.meta.env.VITE_APP_NAME || 'E-Commerce Admin';
+const pinia = createPinia();
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
@@ -16,9 +18,11 @@ createInertiaApp({
         return createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)
+            .use(pinia)
+            .use(naive)
             .mount(el);
     },
     progress: {
-        color: '#321fdb',
+        color: '#18a058',
     },
 });

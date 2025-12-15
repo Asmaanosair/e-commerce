@@ -18,10 +18,11 @@
         "vue": "^3.5.25"
     },
     "dependencies": {
-        "@coreui/coreui": "^5.4.3",
-        "@coreui/icons": "^3.0.1",
-        "@coreui/icons-vue": "^2.2.0",
-        "@coreui/vue": "^5.7.0",
+        "@iconify/vue": "^4.1.2",
+        "@vueuse/core": "^10.11.0",
+        "naive-ui": "^2.40.1",
+        "pinia": "^2.2.8",
+        "vue-router": "^4.5.0",
         "ziggy-js": "^2.6.0"
     }
 }
