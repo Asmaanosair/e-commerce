@@ -1,21 +1,9 @@
 <script setup>
+import { h } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '../../Layouts/AdminLayout.vue'
-import {
-  CRow,
-  CCol,
-  CCard,
-  CCardBody,
-  CCardHeader,
-  CButton,
-  CTable,
-  CTableHead,
-  CTableRow,
-  CTableHeaderCell,
-  CTableBody,
-  CTableDataCell,
-  CBadge
-} from '@coreui/vue'
+import { NCard, NDataTable, NButton, NTag, NSpace, NIcon, NEmpty } from 'naive-ui'
+import { Icon } from '@iconify/vue'
 
 const props = defineProps({
   products: Object,
@@ -27,58 +15,69 @@ const deleteProduct = (id) => {
     router.delete(`/admin/products/${id}`)
   }
 }
+
+const columns = [
+  { title: 'Name', key: 'name' },
+  { title: 'SKU', key: 'sku' },
+  {
+    title: 'Price',
+    key: 'price',
+    render: (row) => `$${row.price}`
+  },
+  { title: 'Stock', key: 'stock_quantity' },
+  {
+    title: 'Status',
+    key: 'is_active',
+    render: (row) => h(NTag, {
+      type: row.is_active ? 'success' : 'default',
+      size: 'small'
+    }, { default: () => row.is_active ? 'Active' : 'Inactive' })
+  },
+  {
+    title: 'Actions',
+    key: 'actions',
+    render: (row) => h(NSpace, null, {
+      default: () => [
+        h(NButton, {
+          size: 'small',
+          type: 'info',
+          secondary: true,
+          onClick: () => router.visit(`/admin/products/${row.id}/edit`)
+        }, { default: () => 'Edit' }),
+        h(NButton, {
+          size: 'small',
+          type: 'error',
+          secondary: true,
+          onClick: () => deleteProduct(row.id)
+        }, { default: () => 'Delete' })
+      ]
+    })
+  }
+]
 </script>
 
 <template>
   <Head title="Products" />
 
   <AdminLayout>
-    <CRow>
-      <CCol>
-        <CCard>
-          <CCardHeader class="d-flex justify-content-between align-items-center">
-            <strong>Products</strong>
-            <Link :href="route('admin.products.create')">
-              <CButton color="primary">Add Product</CButton>
-            </Link>
-          </CCardHeader>
-          <CCardBody>
-            <CTable hover>
-              <CTableHead>
-                <CTableRow>
-                  <CTableHeaderCell>Name</CTableHeaderCell>
-                  <CTableHeaderCell>SKU</CTableHeaderCell>
-                  <CTableHeaderCell>Price</CTableHeaderCell>
-                  <CTableHeaderCell>Stock</CTableHeaderCell>
-                  <CTableHeaderCell>Status</CTableHeaderCell>
-                  <CTableHeaderCell>Actions</CTableHeaderCell>
-                </CTableRow>
-              </CTableHead>
-              <CTableBody>
-                <CTableRow v-for="product in products.data" :key="product.id">
-                  <CTableDataCell>{{ product.name }}</CTableDataCell>
-                  <CTableDataCell>{{ product.sku }}</CTableDataCell>
-                  <CTableDataCell>${{ product.price }}</CTableDataCell>
-                  <CTableDataCell>{{ product.stock_quantity }}</CTableDataCell>
-                  <CTableDataCell>
-                    <CBadge :color="product.is_active ? 'success' : 'secondary'">
-                      {{ product.is_active ? 'Active' : 'Inactive' }}
-                    </CBadge>
-                  </CTableDataCell>
-                  <CTableDataCell>
-                    <Link :href="route('admin.products.edit', product.id)">
-                      <CButton color="info" size="sm" class="me-2">Edit</CButton>
-                    </Link>
-                    <CButton color="danger" size="sm" @click="deleteProduct(product.id)">
-                      Delete
-                    </CButton>
-                  </CTableDataCell>
-                </CTableRow>
-              </CTableBody>
-            </CTable>
-          </CCardBody>
-        </CCard>
-      </CCol>
-    </CRow>
+    <n-card>
+      <template #header>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong>Products</strong>
+          <n-button type="primary" @click="router.visit('/admin/products/create')">
+            <template #icon><n-icon><Icon icon="carbon:add" /></n-icon></template>
+            Add Product
+          </n-button>
+        </div>
+      </template>
+
+      <n-data-table
+        v-if="products?.data?.length > 0"
+        :columns="columns"
+        :data="products.data"
+        :bordered="false"
+      />
+      <n-empty v-else description="No products found" />
+    </n-card>
   </AdminLayout>
 </template>

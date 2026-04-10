@@ -1,20 +1,7 @@
 <script setup>
-import { Head, useForm } from '@inertiajs/vue3'
+import { Head, router, useForm } from '@inertiajs/vue3'
 import AdminLayout from '../../Layouts/AdminLayout.vue'
-import {
-  CRow,
-  CCol,
-  CCard,
-  CCardBody,
-  CCardHeader,
-  CButton,
-  CForm,
-  CFormInput,
-  CFormLabel,
-  CFormTextarea,
-  CFormSelect,
-  CFormCheck
-} from '@coreui/vue'
+import { NCard, NForm, NFormItem, NInput, NInputNumber, NButton, NSelect, NSwitch, NGrid, NGridItem } from 'naive-ui'
 
 const props = defineProps({
   categories: Array,
@@ -32,6 +19,9 @@ const form = useForm({
   is_active: true
 })
 
+const categoryOptions = (props.categories || []).map(c => ({ label: c.name, value: c.id }))
+const brandOptions = (props.brands || []).map(b => ({ label: b.name, value: b.id }))
+
 const submit = () => {
   form.post('/admin/products')
 }
@@ -41,84 +31,54 @@ const submit = () => {
   <Head title="Create Product" />
 
   <AdminLayout>
-    <CRow>
-      <CCol :md="8">
-        <CCard>
-          <CCardHeader>
-            <strong>Create New Product</strong>
-          </CCardHeader>
-          <CCardBody>
-            <CForm @submit.prevent="submit">
-              <div class="mb-3">
-                <CFormLabel>Product Name</CFormLabel>
-                <CFormInput v-model="form.name" required />
-                <div v-if="form.errors.name" class="text-danger">{{ form.errors.name }}</div>
-              </div>
+    <n-card title="Create New Product">
+      <form @submit.prevent="submit">
+        <n-form-item label="Product Name" :validation-status="form.errors.name ? 'error' : undefined" :feedback="form.errors.name">
+          <n-input v-model:value="form.name" placeholder="Product name" />
+        </n-form-item>
 
-              <div class="mb-3">
-                <CFormLabel>SKU</CFormLabel>
-                <CFormInput v-model="form.sku" required />
-                <div v-if="form.errors.sku" class="text-danger">{{ form.errors.sku }}</div>
-              </div>
+        <n-form-item label="SKU" :validation-status="form.errors.sku ? 'error' : undefined" :feedback="form.errors.sku">
+          <n-input v-model:value="form.sku" placeholder="SKU" />
+        </n-form-item>
 
-              <CRow>
-                <CCol :md="6">
-                  <div class="mb-3">
-                    <CFormLabel>Category</CFormLabel>
-                    <CFormSelect v-model="form.category_id">
-                      <option value="">Select Category</option>
-                      <option v-for="category in categories" :key="category.id" :value="category.id">
-                        {{ category.name }}
-                      </option>
-                    </CFormSelect>
-                  </div>
-                </CCol>
-                <CCol :md="6">
-                  <div class="mb-3">
-                    <CFormLabel>Brand</CFormLabel>
-                    <CFormSelect v-model="form.brand_id">
-                      <option value="">Select Brand</option>
-                      <option v-for="brand in brands" :key="brand.id" :value="brand.id">
-                        {{ brand.name }}
-                      </option>
-                    </CFormSelect>
-                  </div>
-                </CCol>
-              </CRow>
+        <n-grid :cols="2" :x-gap="16">
+          <n-grid-item>
+            <n-form-item label="Category">
+              <n-select v-model:value="form.category_id" :options="categoryOptions" placeholder="Select Category" clearable />
+            </n-form-item>
+          </n-grid-item>
+          <n-grid-item>
+            <n-form-item label="Brand">
+              <n-select v-model:value="form.brand_id" :options="brandOptions" placeholder="Select Brand" clearable />
+            </n-form-item>
+          </n-grid-item>
+        </n-grid>
 
-              <div class="mb-3">
-                <CFormLabel>Description</CFormLabel>
-                <CFormTextarea v-model="form.description" rows="4" />
-              </div>
+        <n-form-item label="Description">
+          <n-input v-model:value="form.description" type="textarea" :rows="4" placeholder="Product description" />
+        </n-form-item>
 
-              <CRow>
-                <CCol :md="6">
-                  <div class="mb-3">
-                    <CFormLabel>Price</CFormLabel>
-                    <CFormInput v-model="form.price" type="number" step="0.01" required />
-                    <div v-if="form.errors.price" class="text-danger">{{ form.errors.price }}</div>
-                  </div>
-                </CCol>
-                <CCol :md="6">
-                  <div class="mb-3">
-                    <CFormLabel>Stock Quantity</CFormLabel>
-                    <CFormInput v-model="form.stock_quantity" type="number" required />
-                    <div v-if="form.errors.stock_quantity" class="text-danger">{{ form.errors.stock_quantity }}</div>
-                  </div>
-                </CCol>
-              </CRow>
+        <n-grid :cols="2" :x-gap="16">
+          <n-grid-item>
+            <n-form-item label="Price" :validation-status="form.errors.price ? 'error' : undefined" :feedback="form.errors.price">
+              <n-input v-model:value="form.price" placeholder="0.00" />
+            </n-form-item>
+          </n-grid-item>
+          <n-grid-item>
+            <n-form-item label="Stock Quantity" :validation-status="form.errors.stock_quantity ? 'error' : undefined" :feedback="form.errors.stock_quantity">
+              <n-input-number v-model:value="form.stock_quantity" :min="0" style="width: 100%;" />
+            </n-form-item>
+          </n-grid-item>
+        </n-grid>
 
-              <div class="mb-3">
-                <CFormCheck v-model="form.is_active" label="Active" />
-              </div>
+        <n-form-item label="Active">
+          <n-switch v-model:value="form.is_active" />
+        </n-form-item>
 
-              <CButton color="primary" type="submit" :disabled="form.processing">
-                {{ form.processing ? 'Creating...' : 'Create Product' }}
-              </CButton>
-            </CForm>
-          </CCardBody>
-        </CCard>
-      </CCol>
-    </CRow>
+        <n-button type="primary" attr-type="submit" :loading="form.processing" :disabled="form.processing">
+          {{ form.processing ? 'Creating...' : 'Create Product' }}
+        </n-button>
+      </form>
+    </n-card>
   </AdminLayout>
 </template>

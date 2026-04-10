@@ -1,23 +1,9 @@
 <script setup>
 import { Head } from '@inertiajs/vue3'
+import { h } from 'vue'
 import AdminLayout from '../Layouts/AdminLayout.vue'
-import {
-  CRow,
-  CCol,
-  CWidgetStatsA,
-  CCard,
-  CCardBody,
-  CCardHeader,
-  CTable,
-  CTableHead,
-  CTableRow,
-  CTableHeaderCell,
-  CTableBody,
-  CTableDataCell,
-  CBadge
-} from '@coreui/vue'
-import CIcon from '@coreui/icons-vue'
-import { cilChart, cilPeople, cilDollar, cilBasket, cilUser } from '@coreui/icons'
+import { NCard, NGrid, NGridItem, NStatistic, NDataTable, NTag, NSpace, NIcon, NEmpty } from 'naive-ui'
+import { Icon } from '@iconify/vue'
 
 const props = defineProps({
   stats: {
@@ -34,132 +20,131 @@ const props = defineProps({
     default: () => []
   }
 })
+
+const orderColumns = [
+  {
+    title: 'Order',
+    key: 'order_number',
+    render: (row) => `#${row.order_number}`
+  },
+  {
+    title: 'Customer',
+    key: 'customer_name',
+    render: (row) => h('div', { class: 'customer-cell' }, [
+      h('div', {
+        class: 'customer-avatar',
+        style: {
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: '32px',
+          height: '32px',
+          borderRadius: '50%',
+          backgroundColor: '#18a058',
+          color: 'white',
+          marginRight: '8px'
+        }
+      }, row.customer_name?.charAt(0)?.toUpperCase() || 'C'),
+      h('span', row.customer_name)
+    ])
+  },
+  {
+    title: 'Total',
+    key: 'total',
+    render: (row) => `$${Number(row.total).toLocaleString()}`
+  },
+  {
+    title: 'Status',
+    key: 'status',
+    render: (row) => {
+      const statusMap = {
+        completed: 'success',
+        pending: 'warning',
+        processing: 'info',
+        cancelled: 'error'
+      }
+      return h(NTag, {
+        type: statusMap[row.status] || 'default',
+        size: 'small'
+      }, { default: () => row.status })
+    }
+  },
+  {
+    title: 'Date',
+    key: 'created_at'
+  }
+]
 </script>
 
 <template>
   <Head title="Dashboard" />
 
   <AdminLayout>
-    <CRow>
-      <CCol sm="6" lg="3">
-        <CWidgetStatsA
-          class="mb-4"
-          color="primary"
-          :value="stats.totalOrders.toString()"
-          title="Orders"
-        >
-          <template #chart>
-            <CIcon :icon="cilChart" height="70" class="my-4 text-white" />
-          </template>
-        </CWidgetStatsA>
-      </CCol>
-      <CCol sm="6" lg="3">
-        <CWidgetStatsA
-          class="mb-4"
-          color="info"
-          :value="stats.totalCustomers.toString()"
-          title="Customers"
-        >
-          <template #chart>
-            <CIcon :icon="cilPeople" height="70" class="my-4 text-white" />
-          </template>
-        </CWidgetStatsA>
-      </CCol>
-      <CCol sm="6" lg="3">
-        <CWidgetStatsA
-          class="mb-4"
-          color="warning"
-          :value="`$${stats.totalRevenue.toLocaleString()}`"
-          title="Revenue"
-        >
-          <template #chart>
-            <CIcon :icon="cilDollar" height="70" class="my-4 text-white" />
-          </template>
-        </CWidgetStatsA>
-      </CCol>
-      <CCol sm="6" lg="3">
-        <CWidgetStatsA
-          class="mb-4"
-          color="danger"
-          :value="stats.totalProducts.toString()"
-          title="Products"
-        >
-          <template #chart>
-            <CIcon :icon="cilBasket" height="70" class="my-4 text-white" />
-          </template>
-        </CWidgetStatsA>
-      </CCol>
-    </CRow>
+    <n-grid :x-gap="16" :y-gap="16" :cols="4" responsive="screen">
+      <n-grid-item>
+        <n-card>
+          <n-statistic label="Orders" :value="stats.totalOrders">
+            <template #prefix>
+              <n-icon :size="24" color="#18a058">
+                <Icon icon="carbon:shopping-cart" />
+              </n-icon>
+            </template>
+          </n-statistic>
+        </n-card>
+      </n-grid-item>
 
-    <CCard class="mb-4">
-      <CCardHeader>
-        <strong>Recent Orders</strong>
-      </CCardHeader>
-      <CCardBody>
-        <CTable v-if="recentOrders.length > 0" align="middle" class="mb-0 border" hover responsive>
-          <CTableHead color="light">
-            <CTableRow>
-              <CTableHeaderCell class="text-center">
-                <CIcon :icon="cilUser" />
-              </CTableHeaderCell>
-              <CTableHeaderCell>Order</CTableHeaderCell>
-              <CTableHeaderCell class="text-center">Customer</CTableHeaderCell>
-              <CTableHeaderCell>Total</CTableHeaderCell>
-              <CTableHeaderCell class="text-center">Status</CTableHeaderCell>
-              <CTableHeaderCell>Date</CTableHeaderCell>
-            </CTableRow>
-          </CTableHead>
-          <CTableBody>
-            <CTableRow v-for="order in recentOrders" :key="order.id">
-              <CTableDataCell class="text-center">
-                <div class="avatar avatar-md">
-                  <div class="avatar-init bg-primary text-white">
-                    {{ order.customer_name?.charAt(0)?.toUpperCase() || 'C' }}
-                  </div>
-                </div>
-              </CTableDataCell>
-              <CTableDataCell>
-                <div class="fw-semibold">#{{ order.order_number }}</div>
-              </CTableDataCell>
-              <CTableDataCell class="text-center">
-                <div>{{ order.customer_name }}</div>
-              </CTableDataCell>
-              <CTableDataCell>
-                <div class="fw-semibold">${{ order.total }}</div>
-              </CTableDataCell>
-              <CTableDataCell class="text-center">
-                <CBadge
-                  :color="
-                    order.status === 'completed' ? 'success' :
-                    order.status === 'pending' ? 'warning' :
-                    order.status === 'processing' ? 'info' : 'danger'
-                  "
-                >
-                  {{ order.status }}
-                </CBadge>
-              </CTableDataCell>
-              <CTableDataCell>
-                <div class="small text-medium-emphasis">{{ order.created_at }}</div>
-              </CTableDataCell>
-            </CTableRow>
-          </CTableBody>
-        </CTable>
-        <div v-else class="text-center py-5">
-          <p class="text-medium-emphasis">No orders yet</p>
-        </div>
-      </CCardBody>
-    </CCard>
+      <n-grid-item>
+        <n-card>
+          <n-statistic label="Customers" :value="stats.totalCustomers">
+            <template #prefix>
+              <n-icon :size="24" color="#2080f0">
+                <Icon icon="carbon:user-multiple" />
+              </n-icon>
+            </template>
+          </n-statistic>
+        </n-card>
+      </n-grid-item>
+
+      <n-grid-item>
+        <n-card>
+          <n-statistic label="Revenue" :value="`$${stats.totalRevenue.toLocaleString()}`">
+            <template #prefix>
+              <n-icon :size="24" color="#f0a020">
+                <Icon icon="carbon:currency-dollar" />
+              </n-icon>
+            </template>
+          </n-statistic>
+        </n-card>
+      </n-grid-item>
+
+      <n-grid-item>
+        <n-card>
+          <n-statistic label="Products" :value="stats.totalProducts">
+            <template #prefix>
+              <n-icon :size="24" color="#d03050">
+                <Icon icon="carbon:product" />
+              </n-icon>
+            </template>
+          </n-statistic>
+        </n-card>
+      </n-grid-item>
+    </n-grid>
+
+    <n-card title="Recent Orders" style="margin-top: 16px;">
+      <n-data-table
+        v-if="recentOrders.length > 0"
+        :columns="orderColumns"
+        :data="recentOrders"
+        :bordered="false"
+      />
+      <n-empty v-else description="No orders yet" />
+    </n-card>
   </AdminLayout>
 </template>
 
 <style scoped>
-.avatar-init {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+.customer-cell {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-weight: 600;
 }
 </style>
